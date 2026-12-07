@@ -6,6 +6,7 @@ Changes
 
 ### Unreleased
 
+* 2026-12-07 - Cleanup: Do not include /admin/roles/lib.php anymore as the plugin does not use any function from this file.
 * 2026-12-07 - Docs: Extend README.md, add UPGRADE.md and COPYING.txt and add the Github actions workflow for Moodle Plugin CI.
 * 2026-12-07 - Tests: Add PHPUnit tests for the user selector and the access to the admin page and Behat tests for the user stories of the plugin.
 * 2026-12-07 - Privacy: Implement the privacy API with a null provider as the plugin does not store any personal data itself.
