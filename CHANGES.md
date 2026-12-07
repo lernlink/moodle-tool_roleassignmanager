@@ -6,6 +6,7 @@ Changes
 
 ### Unreleased
 
+* 2026-12-07 - Docs: Extend README.md, add UPGRADE.md and COPYING.txt and add the Github actions workflow for Moodle Plugin CI.
 * 2026-12-07 - Tests: Add PHPUnit tests for the user selector and the access to the admin page and Behat tests for the user stories of the plugin.
 * 2026-12-07 - Privacy: Implement the privacy API with a null provider as the plugin does not store any personal data itself.
 * 2026-12-07 - Bugfix: The assign table was shown with cell borders on Moodle 5.1 and 5.2, the markup of the table is adopted from /admin/roles/assign.php in Moodle core 5.x now.
