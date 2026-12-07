@@ -15,12 +15,12 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Admin tool "Assign roles relative to multiple users"
+ * Admin tool "Assign roles relative to multiple users" - Language pack
  *
  * @package    tool_roleassignmanager
  * @copyright  2025 Lukas "MuLu" Müller, lern.link GmbH <mulu@lernlink.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
- 
-$string['pluginname'] = 'Rollen relativ zu mehreren Nutzerkonten zuweisen';
+
 $string['assignrolesrelativetomultipleusers'] = 'Rollen relativ zu mehreren Nutzerkonten zuweisen';
+$string['pluginname'] = 'Rollen relativ zu mehreren Nutzerkonten zuweisen';
