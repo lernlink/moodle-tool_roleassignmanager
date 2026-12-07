@@ -23,7 +23,6 @@
  */
 
 require_once(__DIR__ . '/../../../config.php');
-require_once($CFG->dirroot . '/admin/roles/lib.php');
 require_once($CFG->libdir . '/adminlib.php');
 
 // Get the parameters. Both of them are optional as the user chooses them step by step.
