@@ -1,7 +1,7 @@
 moodle-tool_roleassignmanager
 =============================
 
-[![Moodle Plugin CI](https://github.com/lernlink/moodle-tool_roleassignmanager/actions/workflows/moodle-plugin-ci.yml/badge.svg?branch=main)](https://github.com/lernlink/moodle-tool_roleassignmanager/actions?query=workflow%3A%22Moodle+Plugin+CI%22+branch%3Amain)
+[![Moodle Plugin CI](https://github.com/lernlink/moodle-tool_roleassignmanager/actions/workflows/moodle-plugin-ci.yml/badge.svg?branch=MOODLE_503_STABLE)](https://github.com/lernlink/moodle-tool_roleassignmanager/actions?query=workflow%3A%22Moodle+Plugin+CI%22+branch%3AMOODLE_503_STABLE)
 
 Moodle admin tool which provides an interface to assign a role like a manager or parent role to one user in the user contexts of multiple other users at once, instead of assigning it in the user context of each user separately.
 
