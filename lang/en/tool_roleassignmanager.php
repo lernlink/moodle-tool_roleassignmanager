@@ -24,3 +24,4 @@
 
 $string['assignrolesrelativetomultipleusers'] = 'Assign roles relative to multiple users';
 $string['pluginname'] = 'Assign roles relative to multiple users';
+$string['privacy:metadata'] = 'The Assign roles relative to multiple users plugin does not store any personal data. The role assignments which are created with this plugin are stored by Moodle core.';

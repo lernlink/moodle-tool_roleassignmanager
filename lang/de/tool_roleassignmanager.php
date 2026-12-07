@@ -24,3 +24,4 @@
 
 $string['assignrolesrelativetomultipleusers'] = 'Rollen relativ zu mehreren Nutzerkonten zuweisen';
 $string['pluginname'] = 'Rollen relativ zu mehreren Nutzerkonten zuweisen';
+$string['privacy:metadata'] = 'Das Plugin "Rollen relativ zu mehreren Nutzerkonten zuweisen" speichert keine personenbezogenen Daten. Die Rollenzuweisungen, die mit diesem Plugin angelegt werden, werden von Moodle Core gespeichert.';
