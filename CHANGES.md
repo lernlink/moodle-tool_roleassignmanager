@@ -6,6 +6,10 @@ Changes
 
 ### Unreleased
 
+* 2026-12-07 - Upgrade: Adopt the markup of the assign table from /admin/roles/assign.php in Moodle core 5.3.
+* 2026-12-07 - Bugfix: The list of the existing users was labelled as 'Potential users' and a debugging message was shown if the role was assigned by several components in the same user context.
+* 2026-12-07 - Bugfix: Roles without a custom name were listed without any name, the localised role names and role descriptions are shown now.
+* 2026-12-07 - Security: Verify that the chosen user is a real and active user and that the chosen role can be assigned in the user context before any role is assigned, escape the role names in the output and do not concatenate IDs into SQL queries anymore.
 * 2026-12-07 - Make codechecker happy, including moving the inline HTML of the assign form to a Mustache template.
 * 2026-12-07 - Prepare compatibility for Moodle 5.3.
 
