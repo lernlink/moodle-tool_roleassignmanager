@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Admin tool "Assign roles relative to multiple users"
+ * Admin tool "Assign roles relative to multiple users" - Settings
  *
  * @package    tool_roleassignmanager
  * @copyright  2025 Lukas "MuLu" Müller, lern.link GmbH <mulu@lernlink.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die;
+defined('MOODLE_INTERNAL') || die();
 
 // Check if the user has all of the required capabilities.
 $context = context_system::instance();

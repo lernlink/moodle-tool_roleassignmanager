@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tool_roleassignmanager/assign_form
+
+    Form with the two user selectors (existing and potential users) to assign and unassign the role.
+
+    The markup (including the element IDs) is adopted from /admin/roles/assign.php in Moodle core,
+    as the styles from theme_boost and the JS function M.core_role.init_add_assign_page rely on it.
+
+    Context variables required for this template:
+    * actionurl - The URL the form is submitted to.
+    * existingselector - The rendered HTML of the user selector with the existing users.
+    * potentialselector - The rendered HTML of the user selector with the potential users.
+    * larrow - The (theme-dependent) left arrow which is shown on the add button.
+    * rarrow - The (theme-dependent) right arrow which is shown on the remove button.
+
+    Example context (json):
+    {
+        "actionurl": "https://example.com/admin/tool/roleassignmanager/assign.php?userid=3&roleid=9",
+        "existingselector": "<select name=\"removeselect[]\" id=\"removeselect\" multiple=\"multiple\" size=\"20\"></select>",
+        "potentialselector": "<select name=\"addselect[]\" id=\"addselect\" multiple=\"multiple\" size=\"20\"></select>",
+        "larrow": "&#x25C4;",
+        "rarrow": "&#x25BA;"
+    }
+}}
+<form id="assignform" method="post" action="{{actionurl}}">
+    <div>
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+
+        <table id="assigningrole" class="admintable roleassigntable generaltable">
+            <tr>
+                <td id="existingcell">
+                    <p><label for="removeselect">{{#str}}extusers, core_role{{/str}}</label></p>
+                    {{{existingselector}}}
+                </td>
+                <td id="buttonscell">
+                    <div id="addcontrols">
+                        <input name="add" id="add" type="submit" value="{{{larrow}}}&nbsp;{{#str}}add, core{{/str}}"
+                               title="{{#str}}add, core{{/str}}" class="btn btn-secondary"><br>
+                    </div>
+
+                    <div id="removecontrols">
+                        <input name="remove" id="remove" type="submit" value="{{#str}}remove, core{{/str}}&nbsp;{{{rarrow}}}"
+                               title="{{#str}}remove, core{{/str}}" class="btn btn-secondary">
+                    </div>
+                </td>
+                <td id="potentialcell">
+                    <p><label for="addselect">{{#str}}potusers, core_role{{/str}}</label></p>
+                    {{{potentialselector}}}
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Admin tool "Assign roles relative to multiple users"
+ * Admin tool "Assign roles relative to multiple users" - User selector
  *
  * @package    tool_roleassignmanager
  * @copyright  2025 Lukas "MuLu" Müller, lern.link GmbH <mulu@lernlink.de>
@@ -24,33 +24,57 @@
 
 namespace tool_roleassignmanager;
 
-// Require the base libs.
-require_once ($CFG->dirroot . '/user/selector/lib.php');
-require_once ($CFG->libdir . '/datalib.php');
+defined('MOODLE_INTERNAL') || die();
 
+// Require the base libs.
+global $CFG;
+require_once($CFG->dirroot . '/user/selector/lib.php');
+
+/**
+ * User selector for the users in whose user context the role is (or can be) assigned to the given user.
+ *
+ * @package    tool_roleassignmanager
+ * @copyright  2025 Lukas "MuLu" Müller, lern.link GmbH <mulu@lernlink.de>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class manager_user_selector extends \user_selector_base {
+    /** @var int The ID of the role which is assigned. */
     protected $roleid = 0;
+
+    /** @var int The ID of the user who gets the role assigned in the user contexts of the selected users. */
     protected $userid = 0;
+
+    /** @var bool True to list only the users where the role is already assigned, false to list all the other users. */
     protected $limituser = false;
-    
+
+    /**
+     * Constructor.
+     *
+     * @param string $name The control name/id for use in the HTML.
+     * @param array $options Other options needed to construct this selector, especially 'roleid', 'userid' and 'limituser'.
+     */
     public function __construct($name, $options) {
-        global $CFG;
-        
         // For searching all fields.
         $options['includecustomfields'] = true;
-        
+
         // The used role.
         $this->roleid = $options['roleid'];
-        
+
         // The user id that will be assigned as manager.
         $this->userid = $options['userid'];
-        
+
         // Limit users or exclude users?
         $this->limituser = $options['limituser'];
-        
+
         parent::__construct($name, $options);
     }
-    
+
+    /**
+     * Search the database for users matching the $search string and the criteria of this selector.
+     *
+     * @param string $search The search string.
+     * @return array An array of arrays of users. The array keys of the outer array are the optgroup names.
+     */
     public function find_users($search) {
         global $DB;
 
@@ -64,43 +88,41 @@ class manager_user_selector extends \user_selector_base {
         $selecteduser = $DB->get_records_sql_menu($sql, $params);
 
         // Build search SQL.
-        list($wherecondition, $params) = $this->search_sql($search, 'u');
-        
+        [$wherecondition, $params] = $this->search_sql($search, 'u');
+
         $params = array_merge($params, $this->userfieldsparams);
-        
+
         $fields      = 'SELECT u.id, ' . $this->userfieldsselects;
         $countfields = 'SELECT COUNT(1)';
 
         // If Moodle WP only tenant users.
         $tenantcondition = component_class_callback('tool_tenant\\tenancy', 'get_users_subquery', [true, true, 'u.id'], '');
-        
+
         $sql = " FROM {user} u
                       $this->userfieldsjoin
                 WHERE $tenantcondition  $wherecondition";
 
-        // If we want to limit to some users AND we have some users to limit.
         if ($this->limituser && !empty($selecteduser)) {
+            // If we want to limit to some users AND we have some users to limit.
             [$insql, $inparams] = $DB->get_in_or_equal($selecteduser, SQL_PARAMS_NAMED);
-            
+
             $sql .= " AND u.id $insql";
             $params = array_merge($params, $inparams);
-        // We want to limit to some users, but no user given.
         } else if ($this->limituser && empty($selecteduser)) {
-            // Empty array of users.
+            // We want to limit to some users, but no user given. Empty array of users.
             return [];
-        // We want to exclude some users and also have some users to exclude.
         } else if ($this->limituser == false && !empty($selecteduser)) {
-            // Exclude users.
+            // We want to exclude some users and also have some users to exclude.
             [$insql, $inparams] = $DB->get_in_or_equal($selecteduser, SQL_PARAMS_NAMED, 'param', false);
-            
+
             $sql .= " AND u.id $insql";
             $params = array_merge($params, $inparams);
         }
 
         // Do not allow the current user we manage.
         $sql .= " AND u.id != " . $this->userid;
-        
-        list($sort, $sortparams) = users_order_by_sql('', $search, $this->accesscontext, $this->userfieldsmappings);
+
+        [$sort, $sortparams] = users_order_by_sql('', $search, $this->accesscontext, $this->userfieldsmappings);
         $order = ' ORDER BY ' . $sort;
 
         if (!$this->is_validating()) {
@@ -113,7 +135,7 @@ class manager_user_selector extends \user_selector_base {
         $availableusers = $DB->get_records_sql($fields . $sql . $order, array_merge($params, $sortparams));
 
         if (empty($availableusers)) {
-            return array();
+            return [];
         }
 
         if ($search) {
@@ -122,7 +144,7 @@ class manager_user_selector extends \user_selector_base {
             $groupname = get_string('potusers', 'core_role');
         }
 
-        return array($groupname => $availableusers);
+        return [$groupname => $availableusers];
     }
 
     /**
@@ -137,5 +159,4 @@ class manager_user_selector extends \user_selector_base {
         $options['limituser'] = $this->limituser;
         return $options;
     }
-
 }
