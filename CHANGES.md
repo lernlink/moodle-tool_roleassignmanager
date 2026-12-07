@@ -6,6 +6,7 @@ Changes
 
 ### Unreleased
 
+* 2026-12-07 - Privacy: Implement the privacy API with a null provider as the plugin does not store any personal data itself.
 * 2026-12-07 - Upgrade: Adopt the markup of the assign table from /admin/roles/assign.php in Moodle core 5.3.
 * 2026-12-07 - Bugfix: The list of the existing users was labelled as 'Potential users' and a debugging message was shown if the role was assigned by several components in the same user context.
 * 2026-12-07 - Bugfix: Roles without a custom name were listed without any name, the localised role names and role descriptions are shown now.
