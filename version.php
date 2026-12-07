@@ -27,6 +27,6 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'tool_roleassignmanager';
 $plugin->version = 2025072902;
 $plugin->release = 'v1.0-r1';
-$plugin->requires = 2020061500;
-$plugin->supported = [39, 50];
+$plugin->requires = 2024100700;
+$plugin->supported = [405, 502];
 $plugin->maturity = MATURITY_STABLE;
