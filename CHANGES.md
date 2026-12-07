@@ -4,7 +4,7 @@ moodle-tool_roleassignmanager
 Changes
 -------
 
-### Unreleased
+### v4.5-r1
 
 * 2026-12-07 - Cleanup: Do not include /admin/roles/lib.php anymore as the plugin does not use any function from this file.
 * 2026-12-07 - Docs: Extend README.md, add UPGRADE.md and COPYING.txt and add the Github actions workflow for Moodle Plugin CI.
