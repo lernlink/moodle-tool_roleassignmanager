@@ -24,6 +24,7 @@
 
     Context variables required for this template:
     * actionurl - The URL the form is submitted to.
+    * sesskey - The session key of the current user.
     * existingselector - The rendered HTML of the user selector with the existing users.
     * potentialselector - The rendered HTML of the user selector with the potential users.
     * larrow - The (theme-dependent) left arrow which is shown on the add button.
@@ -32,6 +33,7 @@
     Example context (json):
     {
         "actionurl": "https://example.com/admin/tool/roleassignmanager/assign.php?userid=3&roleid=9",
+        "sesskey": "AbCdEfGhIj",
         "existingselector": "<select name=\"removeselect[]\" id=\"removeselect\" multiple=\"multiple\" size=\"20\"></select>",
         "potentialselector": "<select name=\"addselect[]\" id=\"addselect\" multiple=\"multiple\" size=\"20\"></select>",
         "larrow": "&#x25C4;",
@@ -42,7 +44,7 @@
     <div>
         <input type="hidden" name="sesskey" value="{{sesskey}}">
 
-        <table id="assigningrole" class="admintable roleassigntable generaltable">
+        <table id="assigningrole" class="admintable roleassigntable table generaltable table-hover">
             <tr>
                 <td id="existingcell">
                     <p><label for="removeselect">{{#str}}extusers, core_role{{/str}}</label></p>

@@ -54,17 +54,22 @@ class manager_user_selector extends \user_selector_base {
      * @param array $options Other options needed to construct this selector, especially 'roleid', 'userid' and 'limituser'.
      */
     public function __construct($name, $options) {
-        // For searching all fields.
+        // The role and the user are mandatory.
+        if (empty($options['roleid']) || empty($options['userid'])) {
+            throw new \coding_exception('The options roleid and userid are required for the manager_user_selector.');
+        }
+
+        // Search in all user identity fields, including the custom profile fields.
         $options['includecustomfields'] = true;
 
-        // The used role.
-        $this->roleid = $options['roleid'];
+        // The role which is assigned.
+        $this->roleid = (int) $options['roleid'];
 
-        // The user id that will be assigned as manager.
-        $this->userid = $options['userid'];
+        // The user who gets the role assigned.
+        $this->userid = (int) $options['userid'];
 
-        // Limit users or exclude users?
-        $this->limituser = $options['limituser'];
+        // List only the users where the role is already assigned or all the other users?
+        $this->limituser = !empty($options['limituser']);
 
         parent::__construct($name, $options);
     }
@@ -78,57 +83,46 @@ class manager_user_selector extends \user_selector_base {
     public function find_users($search) {
         global $DB;
 
-        // Get all users already assigned.
-        $sql = 'SELECT c.instanceid, c.instanceid as cid2
-                FROM {role_assignments} ra
-                INNER JOIN {context} c ON c.id = ra.contextid
-                WHERE ra.roleid = :roleid AND c.contextlevel = :contextuser AND ra.userid = :userid';
-
-        $params = ['contextuser' => CONTEXT_USER, 'roleid' => $this->roleid, 'userid' => $this->userid];
-        $selecteduser = $DB->get_records_sql_menu($sql, $params);
-
-        // Build search SQL.
+        // Build the search SQL.
         [$wherecondition, $params] = $this->search_sql($search, 'u');
-
         $params = array_merge($params, $this->userfieldsparams);
 
-        $fields      = 'SELECT u.id, ' . $this->userfieldsselects;
+        $fields = 'SELECT u.id, ' . $this->userfieldsselects;
         $countfields = 'SELECT COUNT(1)';
 
-        // If Moodle WP only tenant users.
+        // If we are running on Moodle Workplace, list only the users of the current tenant.
         $tenantcondition = component_class_callback('tool_tenant\\tenancy', 'get_users_subquery', [true, true, 'u.id'], '');
+
+        // Limit the list to the users in whose user context the role is already assigned to the given user
+        // or exclude exactly these users from the list.
+        $assignedcondition = $this->limituser ? 'IN' : 'NOT IN';
+        $params['assignedroleid'] = $this->roleid;
+        $params['assigneduserid'] = $this->userid;
+        $params['assignedcontextlevel'] = CONTEXT_USER;
+
+        // And never list the given user itself.
+        $params['manageduserid'] = $this->userid;
 
         $sql = " FROM {user} u
                       $this->userfieldsjoin
-                WHERE $tenantcondition  $wherecondition";
+                WHERE $tenantcondition $wherecondition
+                      AND u.id $assignedcondition (
+                          SELECT c.instanceid
+                            FROM {role_assignments} ra
+                            JOIN {context} c ON c.id = ra.contextid
+                           WHERE ra.roleid = :assignedroleid
+                                 AND ra.userid = :assigneduserid
+                                 AND c.contextlevel = :assignedcontextlevel
+                      )
+                      AND u.id <> :manageduserid";
 
-        if ($this->limituser && !empty($selecteduser)) {
-            // If we want to limit to some users AND we have some users to limit.
-            [$insql, $inparams] = $DB->get_in_or_equal($selecteduser, SQL_PARAMS_NAMED);
-
-            $sql .= " AND u.id $insql";
-            $params = array_merge($params, $inparams);
-        } else if ($this->limituser && empty($selecteduser)) {
-            // We want to limit to some users, but no user given. Empty array of users.
-            return [];
-        } else if ($this->limituser == false && !empty($selecteduser)) {
-            // We want to exclude some users and also have some users to exclude.
-            [$insql, $inparams] = $DB->get_in_or_equal($selecteduser, SQL_PARAMS_NAMED, 'param', false);
-
-            $sql .= " AND u.id $insql";
-            $params = array_merge($params, $inparams);
-        }
-
-        // Do not allow the current user we manage.
-        $sql .= " AND u.id != " . $this->userid;
-
-        [$sort, $sortparams] = users_order_by_sql('', $search, $this->accesscontext, $this->userfieldsmappings);
+        [$sort, $sortparams] = users_order_by_sql('u', $search, $this->accesscontext, $this->userfieldsmappings);
         $order = ' ORDER BY ' . $sort;
 
         if (!$this->is_validating()) {
-            $potentialmemberscount = $DB->count_records_sql($countfields . $sql, $params);
-            if ($potentialmemberscount > $this->maxusersperpage) {
-                return $this->too_many_results($search, $potentialmemberscount);
+            $userscount = $DB->count_records_sql($countfields . $sql, $params);
+            if ($userscount > $this->maxusersperpage) {
+                return $this->too_many_results($search, $userscount);
             }
         }
 
@@ -138,10 +132,12 @@ class manager_user_selector extends \user_selector_base {
             return [];
         }
 
+        // Pick the optgroup name depending on the type of the list.
+        $stringprefix = $this->limituser ? 'extusers' : 'potusers';
         if ($search) {
-            $groupname = get_string('potusersmatching', 'core_role', $search);
+            $groupname = get_string($stringprefix . 'matching', 'core_role', $search);
         } else {
-            $groupname = get_string('potusers', 'core_role');
+            $groupname = get_string($stringprefix, 'core_role');
         }
 
         return [$groupname => $availableusers];
